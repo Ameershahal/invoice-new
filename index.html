@@ -521,7 +521,7 @@ async function printPDF(){
     const page=pdfDoc.getPages()[0];
     const font=await pdfDoc.embedFont(StandardFonts.Helvetica);
     const bold=await pdfDoc.embedFont(StandardFonts.HelveticaBold);
-    const S=7.5, ink=rgb(0,0,0);
+    const S=7.5, ink=rgb(26/255,26/255,26/255);
     const P=PDF_POS;
     const txt=(s,x,y,b)=>page.drawText(s,{x,y,size:S,font:b?bold:font,color:ink});
 
@@ -579,7 +579,8 @@ function printDialog(){
     @page{size:127mm 305mm;margin:8mm}
     *{box-sizing:border-box}
     html,body{margin:0}
-    body{font-family:Helvetica,Arial,sans-serif;color:#111;font-size:8pt;width:127mm;margin:0 auto}
+    body{font-family:Helvetica,Arial,sans-serif;color:#1a1a1a;font-size:8pt;width:127mm;margin:0 auto;background:#f7f5f0;filter:blur(0.04px)}
+    .page{transform:rotate(0.15deg);background:#faf8f4;padding:2mm}
     .wrap{display:flex;flex-direction:column;min-height:289mm}
     .spacer{flex:1 1 auto;min-height:80px}
     .ctr{text-align:center}
@@ -590,12 +591,12 @@ function printDialog(){
     .ti{font-weight:bold;font-size:9pt;margin-top:4px}
     .date{font-size:8pt;margin-top:2px}
     .meta{width:100%;border-collapse:collapse;margin:16px 0 0;font-size:8pt}
-    .meta td{border:0.5px solid #000;padding:3px 4px;vertical-align:middle}
+    .meta td{border:0.75px solid #1a1a1a;padding:3px 4px;vertical-align:middle}
     .meta .lab{width:79px;white-space:nowrap}
     .meta .phone{position:relative}
     .meta .sm{float:right}
     table.items{width:100%;border-collapse:collapse;margin-top:0;font-size:8pt}
-    table.items th,table.items td{border:0.5px solid #000;padding:3px 4px}
+    table.items th,table.items td{border:0.75px solid #1a1a1a;padding:3px 4px}
     table.items th{font-weight:bold;text-align:left}
     table.items td.r,table.items th.r{text-align:right}
     table.items col.sl{width:30px}
@@ -605,12 +606,13 @@ function printDialog(){
     table.items col.vat{width:41px}
     table.items col.tot{width:35px}
     td.desc{word-break:break-word}
-    .totals{border-top:0.5px solid #000;padding-top:8px;margin-top:8px;font-size:8pt}
+    .totals{border-top:0.75px solid #1a1a1a;padding-top:8px;margin-top:8px;font-size:8pt}
     .totals .box{width:130px;margin-left:auto}
     .totals .row{display:flex;justify-content:space-between;padding:2px 0}
     .totals .row.net{font-weight:bold}
-    .sign{margin-top:28px;border-top:0.5px solid #000;padding-top:10px;display:flex;justify-content:space-between;font-size:8pt}
-  </style></head><body>
+    .sign{margin-top:28px;border-top:0.75px solid #1a1a1a;padding-top:10px;display:flex;justify-content:space-between;font-size:8pt}
+    .logo{filter:saturate(0.82) contrast(0.95)}
+  </style></head><body><div class="page">
    <div class="wrap">
     <div class="ctr head">
       ${settings.logo?`<img class="logo" src="${settings.logo}">`:''}
@@ -642,7 +644,7 @@ function printDialog(){
       ${(settings.roundoff && Math.abs(t.roundOff)>0.0001)?`<div class="row net"><span>Grand Total ${esc(cur())}</span><span>${money(t.grand)}</span></div>`:''}
     </div></div>
     <div class="sign"><span>Salesman Signature:</span><span>Receiver Signature</span></div>
-   </div>
+   </div></div>
     <script>window.onload=function(){window.print();setTimeout(function(){window.close()},400)}<\/script>
   </body></html>`;
   const win=window.open('','_blank');

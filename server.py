@@ -15,6 +15,7 @@ REFERENCE = os.path.join(ROOT, "reference.pdf")
 PAGE_H = 864.0
 FONT_SIZE = 7.5
 ITEM_NAME_LEN = 19
+INK = (26 / 255, 26 / 255, 26 / 255)  # charcoal toner, not rich black
 
 
 def split_item_name(name: str, max_len: int = ITEM_NAME_LEN) -> tuple[str, str]:
@@ -112,7 +113,7 @@ def money(n) -> str:
 def put(page: fitz.Page, x: float, pdf_y: float, text: str, size: float = FONT_SIZE) -> None:
     if not text:
         return
-    page.insert_text((x, PAGE_H - pdf_y), text, fontsize=size, fontname="helv", color=(0, 0, 0))
+    page.insert_text((x, PAGE_H - pdf_y), text, fontsize=size, fontname="helv", color=INK)
 
 
 def generate_pdf(data: dict) -> bytes:
@@ -163,7 +164,10 @@ def generate_pdf(data: dict) -> bytes:
 
     out = doc.tobytes(deflate=True, garbage=4)
     doc.close()
-    return out
+
+    from pdf_authentic import apply_physical_authenticity
+
+    return apply_physical_authenticity(out)
 
 
 class Handler(SimpleHTTPRequestHandler):

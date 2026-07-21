@@ -3,4 +3,5 @@ __pycache__/
 .DS_Store
 _curl_test.pdf
 _pymupdf_test.pdf
+_authentic_test.pdf
 reference.pdf
