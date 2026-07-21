@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "api/pdf.py": {
+      "maxDuration": 30
+    }
+  }
+}

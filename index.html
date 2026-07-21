@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0f172a">
 <title>Tax Invoice</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <style>
   :root{
     --bg:#0f172a; --card:#1e293b; --card2:#273449; --line:#334155;
@@ -90,9 +89,8 @@
     <div style="margin-top:10px"><label>Customer name</label><input id="custName" placeholder="Customer name"></div>
     <div class="row" style="margin-top:10px">
       <div><label>Tax number</label><input id="taxNo" placeholder="TRN (optional)"></div>
-      <div><label>Phone</label><input id="custPhone" placeholder="Phone"></div>
+      <div><label>Phone / SM</label><input id="salesman" value="Basim +9719876543210" placeholder="Basim +9719876543210"></div>
     </div>
-    <div style="margin-top:10px"><label>Salesman</label><input id="salesman" placeholder="Salesman name / contact"></div>
   </div>
 
   <div class="card">
@@ -129,10 +127,10 @@
     <div style="margin-top:10px"><label>Name</label><input id="pName" placeholder="Product name"></div>
     <div class="row" style="margin-top:10px">
       <div><label>Rate</label><input id="pPrice" type="number" inputmode="decimal" placeholder="0.00"></div>
-      <div><label>Unit</label><input id="pUnit" placeholder="PCS" list="unitList"></div>
+      <div><label>Unit</label><input id="pUnit" placeholder="CARTON" list="unitList"></div>
     </div>
     <datalist id="unitList">
-      <option>PCS</option><option>CARTON</option><option>BOX</option><option>KG</option><option>PKT</option><option>DOZEN</option><option>BAG</option>
+      <option>CARTON</option><option>PCS</option><option>BOX</option><option>KG</option><option>PKT</option><option>DOZEN</option><option>BAG</option>
     </datalist>
     <button class="sm" style="margin-top:12px;width:100%" onclick="addProduct()">Add product</button>
   </div>
@@ -191,8 +189,8 @@
   <div class="card">
     <b>Print method</b>
     <div class="seg" style="margin-top:10px" id="segMethod">
-      <button data-v="pdf" onclick="setMethod('pdf')">PDF (A4)</button>
-      <button data-v="dialog" onclick="setMethod('dialog')">Print (A4)</button>
+      <button data-v="pdf" onclick="setMethod('pdf')">PDF</button>
+      <button data-v="dialog" onclick="setMethod('dialog')">Print</button>
       <button data-v="bt" onclick="setMethod('bt')">Bluetooth</button>
     </div>
     <div class="hint" id="methodHint"></div>
@@ -224,7 +222,7 @@
     <label>Name</label><input id="mName" placeholder="Item name">
     <div class="row" style="margin-top:10px">
       <div><label>Rate</label><input id="mPrice" type="number" inputmode="decimal" placeholder="0.00"></div>
-      <div><label>Unit</label><input id="mUnit" placeholder="PCS" list="unitList"></div>
+      <div><label>Unit</label><input id="mUnit" placeholder="CARTON" list="unitList"></div>
       <div><label>Qty</label><input id="mQty" type="number" inputmode="numeric" value="1"></div>
     </div>
     <div class="btnrow" style="margin-top:16px">
@@ -238,8 +236,8 @@
 
 <script>
 /* ---------------- embedded logo (Grand Fresh) ---------------- */
-const LOGO_DATA="data:image/png;base64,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";
-const GRAND_FRESH={ name:'Grand Fresh Poultry LLC', addr:'P.O.Box:92081,Shabiya Khalifa ME12,Mussaffah,Abudhabi,UAE', phone:'+971528280767, +97125620332', email:'grandpoultry@gmail.com', trn:'100316235900003', curr:'AED', vat:5 };
+const LOGO_DATA="data:image/png;base64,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";
+const GRAND_FRESH={ name:'Grand Fresh Poultry LLC', addr:'P.O.Box:92081,Shabiya Khalifa ME12,Mussaffah,Abudhabi,UAE', phone:'+971528280767, +97125620332', email:'grandpoultry@gmail.com', trn:'100316235900003', curr:'AED', vat:5, sm:'Basim +9719876543210' };
 
 /* ---------------- state ---------------- */
 const LS={ products:'inv_products', settings:'inv_settings' };
@@ -258,8 +256,12 @@ if(!settings._seeded){
   if(!settings.logo) settings.logo=LOGO_DATA;
   if(settings.vat===undefined||settings.vat===null) settings.vat=5;
   if(!settings.tag) settings.tag='(BTOB)';
+  if(!settings.defaultSM) settings.defaultSM=GRAND_FRESH.sm;
   settings._seeded=true; saveSettings();
 }
+if(!settings._smFixed){ settings.defaultSM=GRAND_FRESH.sm; settings._smFixed=true; saveSettings(); }
+else if(settings.defaultSM==='basim +9719876543210'){ settings.defaultSM=GRAND_FRESH.sm; saveSettings(); }
+if(!settings._logoV2){ settings.logo=LOGO_DATA; settings._logoV2=true; saveSettings(); }
 let cart=[]; // {pid,name,rate,unit,qty}
 let btChar=null, btDevice=null;
 
@@ -285,7 +287,7 @@ function show(v){
 
 /* ---------------- products ---------------- */
 function addProduct(){
-  const name=val('pName'); const price=parseFloat(document.getElementById('pPrice').value); const unit=(val('pUnit')||'PCS').toUpperCase();
+  const name=val('pName'); const price=parseFloat(document.getElementById('pPrice').value); const unit=(val('pUnit')||'CARTON').toUpperCase();
   if(!name){ toast('Enter a name'); return }
   if(isNaN(price)||price<0){ toast('Enter a valid rate'); return }
   products.push({id:Date.now()+''+Math.random().toString(16).slice(2), name, price, unit});
@@ -297,8 +299,8 @@ function editProduct(id){
   const p=products.find(x=>x.id===id); if(!p)return;
   const name=prompt('Product name', p.name); if(name===null)return;
   const price=prompt('Rate', p.price); if(price===null)return;
-  const unit=prompt('Unit', p.unit||'PCS'); if(unit===null)return;
-  p.name=name.trim()||p.name; const pr=parseFloat(price); if(!isNaN(pr))p.price=pr; p.unit=(unit.trim()||p.unit||'PCS').toUpperCase();
+  const unit=prompt('Unit', p.unit||'CARTON'); if(unit===null)return;
+  p.name=name.trim()||p.name; const pr=parseFloat(price); if(!isNaN(pr))p.price=pr; p.unit=(unit.trim()||p.unit||'CARTON').toUpperCase();
   saveProducts(); renderCatalog(); renderPicker(); renderCart();
 }
 function delProduct(id){ if(!confirm('Delete this product?'))return; products=products.filter(x=>x.id!==id); saveProducts(); renderCatalog(); renderPicker(); }
@@ -308,7 +310,7 @@ function renderCatalog(){
   if(!products.length){ el.innerHTML='<div class="empty">No products yet. Add one above.</div>'; return }
   el.innerHTML=products.map(p=>`
     <div class="prod">
-      <div class="info"><b>${esc(p.name)}</b><span>${cur()} ${money(p.price)} / ${esc(p.unit||'PCS')}</span></div>
+      <div class="info"><b>${esc(p.name)}</b><span>${cur()} ${money(p.price)} / ${esc(p.unit||'CARTON')}</span></div>
       <button class="ghost sm" onclick="editProduct('${p.id}')">Edit</button>
       <button class="ghost sm" onclick="delProduct('${p.id}')">✕</button>
     </div>`).join('');
@@ -324,7 +326,7 @@ function renderPicker(){
   el.innerHTML=list.map(p=>{
     const inCart=cart.find(c=>c.pid===p.id);
     return `<div class="prod">
-      <div class="info"><b>${esc(p.name)}</b><span>${cur()} ${money(p.price)} / ${esc(p.unit||'PCS')}</span></div>
+      <div class="info"><b>${esc(p.name)}</b><span>${cur()} ${money(p.price)} / ${esc(p.unit||'CARTON')}</span></div>
       ${inCart?qtyCtrl(p.id):`<button class="sm" onclick="addToCart('${p.id}')">Add</button>`}
     </div>`;
   }).join('');
@@ -333,7 +335,7 @@ function qtyCtrl(pid){
   const c=cart.find(x=>x.pid===pid); const n=c?c.qty:0;
   return `<div class="qty"><button onclick="changeQty('${pid}',-1)">−</button><span class="n">${n}</span><button onclick="changeQty('${pid}',1)">+</button></div>`;
 }
-function addToCart(pid){ const p=products.find(x=>x.id===pid); if(!p)return; cart.push({pid, name:p.name, rate:p.price, unit:p.unit||'PCS', qty:1}); renderPicker(); renderCart(); }
+function addToCart(pid){ const p=products.find(x=>x.id===pid); if(!p)return; cart.push({pid, name:p.name, rate:p.price, unit:p.unit||'CARTON', qty:1}); renderPicker(); renderCart(); }
 function changeQty(pid,d){ const c=cart.find(x=>x.pid===pid); if(!c)return; c.qty+=d; if(c.qty<=0)cart=cart.filter(x=>x!==c); renderPicker(); renderCart(); }
 function changeQtyIdx(i,d){ const c=cart[i]; if(!c)return; c.qty+=d; if(c.qty<=0)cart.splice(i,1); renderPicker(); renderCart(); }
 function clearCart(){ cart=[]; renderPicker(); renderCart(); }
@@ -345,7 +347,7 @@ function renderCart(){
     const lineNet=c.rate*c.qty; const lineVat=lineNet*vatRate()/100;
     return `<div class="cartline">
       <div class="qty"><button onclick="changeQtyIdx(${i},-1)">−</button><span class="n">${c.qty}</span><button onclick="changeQtyIdx(${i},1)">+</button></div>
-      <div class="nm"><b>${esc(c.name)}</b><span>${c.qty} ${esc(c.unit||'PCS')} × ${money(c.rate)} · VAT ${money(lineVat)}</span></div>
+      <div class="nm"><b>${esc(c.name)}</b><span>${c.qty} ${esc(c.unit||'CARTON')} × ${money(c.rate)} · VAT ${money(lineVat)}</span></div>
       <div class="amt">${money(lineNet+lineVat)}</div>
     </div>`;
   }).join('');
@@ -372,10 +374,10 @@ function computeTotals(){
 }
 
 /* ---------------- manual item modal ---------------- */
-function openAddItem(){ ['mName','mPrice'].forEach(i=>document.getElementById(i).value=''); document.getElementById('mUnit').value='PCS'; document.getElementById('mQty').value='1'; document.getElementById('itemModal').classList.add('show'); }
+function openAddItem(){ ['mName','mPrice'].forEach(i=>document.getElementById(i).value=''); document.getElementById('mUnit').value='CARTON'; document.getElementById('mQty').value='1'; document.getElementById('itemModal').classList.add('show'); }
 function closeModal(id){ document.getElementById(id).classList.remove('show'); }
 function confirmAddItem(){
-  const name=val('mName'); const price=parseFloat(document.getElementById('mPrice').value); const unit=(val('mUnit')||'PCS').toUpperCase(); const qty=parseInt(document.getElementById('mQty').value)||1;
+  const name=val('mName'); const price=parseFloat(document.getElementById('mPrice').value); const unit=(val('mUnit')||'CARTON').toUpperCase(); const qty=parseInt(document.getElementById('mQty').value)||1;
   if(!name){ toast('Enter a name'); return }
   if(isNaN(price)||price<0){ toast('Enter a valid rate'); return }
   cart.push({pid:null, name, rate:price, unit, qty:Math.max(1,qty)});
@@ -421,9 +423,9 @@ function setMethod(v){
     btBtn.style.display='block';
     if(!('bluetooth' in navigator)) hint.innerHTML+='<br><span style="color:var(--amber)">⚠ No Web Bluetooth in this browser.</span>';
   }else if(v==='pdf'){
-    hint.innerHTML='Generates the full A4 tax invoice as a downloadable PDF. Works on any device.';
+    hint.innerHTML='Generates the tax invoice PDF (same layout as Grand Fresh). Works on any device.';
   }else{
-    hint.innerHTML='Opens the A4 tax invoice in the system print dialog. Use “Save as PDF” there too if you like.';
+    hint.innerHTML='Opens the tax invoice in the system print dialog. Use “Save as PDF” there too if you like.';
   }
 }
 function seg(id,v){ document.querySelectorAll('#'+id+' button').forEach(b=>b.classList.toggle('on', b.dataset.v===v)); }
@@ -438,129 +440,176 @@ function exportData(){ const blob=new Blob([JSON.stringify({products,settings},n
 function importData(e){ const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(d.products)products=d.products; if(d.settings)settings=Object.assign(settings,d.settings); saveProducts(); saveSettings(); loadSettingsUI(); renderCatalog(); renderPicker(); renderCart(); toast('Imported'); }catch(err){ toast('Bad file') } }; r.readAsText(f); }
 
 /* ---------------- invoice header helpers ---------------- */
-function syncInvHeader(){ if(!val('invNo')) document.getElementById('invNo').value=settings.nextNo||1001; }
+function syncInvHeader(){
+  if(!val('invNo')) document.getElementById('invNo').value=settings.nextNo||1001;
+  document.getElementById('salesman').value=settings.defaultSM||GRAND_FRESH.sm;
+}
 function fmtDate(d){ const m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; return String(d.getDate()).padStart(2,'0')+'-'+m[d.getMonth()]+'-'+d.getFullYear(); }
 function invDateObj(){ const v=val('invDate'); if(v){ const p=v.split('-'); return new Date(+p[0],+p[1]-1,+p[2]); } return new Date(); }
 function bumpInvoiceNo(){ const cur=parseInt(val('invNo')); const next=(isNaN(cur)?settings.nextNo:cur)+1; settings.nextNo=next; saveSettings(); document.getElementById('sNextNo').value=next; document.getElementById('invNo').value=next; }
 
+const ITEM_NAME_LEN=19;
+function splitItemName(name,maxLen=ITEM_NAME_LEN){
+  const parts=String(name).split('\n');
+  const first=parts[0].trim();
+  const rest=parts.slice(1).join('\n').trim();
+  if(first.length<=maxLen) return {line1:first, line2:rest};
+  const line1=first.slice(0,maxLen);
+  const remainder=first.slice(maxLen).trim();
+  const line2=[remainder,rest].filter(Boolean).join(' ');
+  return {line1, line2};
+}
+
 /* ---------------- printing router ---------------- */
-function printInvoice(){
+async function printInvoice(){
   if(!cart.length){ toast('Add some items first'); return }
   if(settings.method==='bt') printBluetooth();
   else if(settings.method==='dialog') printDialog();
-  else printPDF();
+  else await printPDF();
 }
 
-/* invoice line data for A4 */
-function invoiceRows(){
-  return cart.map((c,i)=>{ const net=c.rate*c.qty; const v=net*vatRate()/100; return {sl:i+1, name:c.name, qty:c.qty+' '+(c.unit||'PCS'), rate:money(c.rate), vat:money(v), total:money(net+v)}; });
-}
+/* ----- PDF — exact to_share.pdf template (360×864 pt) ----- */
+const PDF_POS={
+  date:[150.4453125,640.27880859375], inv:[129.17578125,615.52880859375],
+  cust:[129.17578125,602.02880859375], tax:[129.17578125,587.77880859375],
+  phone:[129.17578125,574.27880859375], sm:[189.17578125,575.45],
+  sl:42.75, desc:73.04296875, qty:171.4921875, rate:218.2734375, vat:248.8359375, total:289.98046875,
+  itemY1:534.52880859375, itemSub:11.25, itemStep:24.75,
+  subTotal:[289.98046875,369.52880859375], vatTotal:[294.1875,356.02880859375],
+  netTotal:[289.98046875,342.52880859375], roundOff:[313.03125,329.02880859375]
+};
 
-/* ----- A4 PDF (jsPDF + autotable), matches uploaded design ----- */
-function printPDF(){
-  if(!(window.jspdf && window.jspdf.jsPDF)){ toast('PDF library not loaded — check connection'); return }
-  const { jsPDF }=window.jspdf;
-  const doc=new jsPDF({unit:'pt', format:'a4'});
-  const pageW=doc.internal.pageSize.getWidth();
-  const mL=40, mR=40, cx=pageW/2;
+function buildPdfPayload(){
   const t=computeTotals();
-  let y=46;
-
-  if(settings.logo){ try{ const props=doc.getImageProperties(settings.logo); const lw=60, lh=lw*props.height/props.width; doc.addImage(settings.logo, props.fileType||'PNG', cx-lw/2, y, lw, lh); y+=lh+10; }catch(e){} }
-
-  doc.setFont('helvetica','bold'); doc.setFontSize(15);
-  if(settings.name){ doc.text(settings.name, cx, y, {align:'center'}); y+=18; }
-  doc.setFont('helvetica','normal'); doc.setFontSize(9);
-  const center=(s)=>{ if(s){ doc.text(s, cx, y, {align:'center'}); y+=13; } };
-  center(settings.addr);
-  if(settings.phone) center('Mobile: '+settings.phone);
-  if(settings.email) center('Email:'+settings.email);
-  if(settings.trn) center('TRN: '+settings.trn);
-  y+=2; doc.setFont('helvetica','normal'); doc.setFontSize(11); doc.text('Tax Invoice', cx, y, {align:'center'}); y+=14;
-  doc.setFontSize(9); doc.text('Date:'+fmtDate(invDateObj()), cx, y, {align:'center'}); y+=22;
-
-  // left info block
-  const lx=mL, vx=mL+95;
-  const info=(lab,v)=>{ doc.setFont('helvetica','normal'); doc.text(lab, lx, y); if(v) doc.text(v, vx, y); y+=14; };
-  const invLabel=(val('invNo')||settings.nextNo)+(settings.tag?', '+settings.tag:'');
-  info('Invoice No:', invLabel);
-  info('Customer Name:', val('custName'));
-  info('Tax Number:', val('taxNo'));
-  // phone + salesman on one row
-  doc.text('Phone:', lx, y); if(val('custPhone')) doc.text(val('custPhone'), vx, y);
-  if(val('salesman')) doc.text('SM: '+val('salesman'), cx, y);
-  y+=8;
-
-  // table
-  doc.autoTable({
-    startY:y+4,
-    margin:{left:mL, right:mR},
-    head:[['SL NO','DESCRIPTION','QTY','RATE','VAT','TOTAL']],
-    body:invoiceRows().map(r=>[r.sl, r.name, r.qty, r.rate, r.vat, r.total]),
-    theme:'plain',
-    styles:{fontSize:9, cellPadding:{top:4,bottom:4,left:2,right:2}, textColor:20, lineColor:200, lineWidth:0},
-    headStyles:{fontStyle:'bold', lineWidth:{bottom:0.7}, lineColor:90},
-    bodyStyles:{lineWidth:{bottom:0.3}, lineColor:228},
-    columnStyles:{0:{cellWidth:38, halign:'left'}, 1:{cellWidth:'auto', halign:'left'}, 2:{cellWidth:70, halign:'left'}, 3:{cellWidth:55, halign:'right'}, 4:{cellWidth:55, halign:'right'}, 5:{cellWidth:65, halign:'right'}}
-  });
-
-  const pageH=doc.internal.pageSize.getHeight();
-  // totals block — full-width rule above, pushed toward bottom (like the original)
-  let ty=Math.max(doc.lastAutoTable.finalY+34, pageH-200);
-  const rRight=pageW-mR, rLabel=pageW-mR-150;
-  doc.setLineWidth(0.5); doc.setDrawColor(190); doc.line(mL, ty-14, rRight, ty-14);
-  const totRow=(lab,v,bold)=>{ doc.setFont('helvetica', bold?'bold':'normal'); doc.setFontSize(bold?11:10); doc.text(lab, rLabel, ty); doc.text(v, rRight, ty, {align:'right'}); ty+=17; };
-  totRow('Sub Total', money(t.sub));
-  totRow('VAT ('+vatRate()+'%)', money(t.vat));
-  totRow('Net Total', money(t.net));
-  totRow('Round Off', t.roundOff===0?'0':money(t.roundOff));
-  if(settings.roundoff && Math.abs(t.roundOff)>0.0001){ ty+=2; totRow('Grand Total '+cur(), money(t.grand), true); }
-
-  // signatures — full-width rule near the bottom
-  const sy=pageH-50;
-  doc.setDrawColor(190); doc.line(mL, sy-16, pageW-mR, sy-16);
-  doc.setFont('helvetica','normal'); doc.setFontSize(10);
-  doc.text('Salesman Signature:', mL, sy);
-  doc.text('Receiver Signature', pageW-mR, sy, {align:'right'});
-
-  doc.save('invoice-'+(val('invNo')||settings.nextNo)+'.pdf');
-  bumpInvoiceNo();
-  toast('PDF saved ✓');
+  return {
+    invNo: val('invNo')||settings.nextNo,
+    tag: settings.tag||'',
+    date: fmtDate(invDateObj()),
+    custName: val('custName'),
+    taxNo: val('taxNo'),
+    custPhone: '',
+    salesman: settings.defaultSM||GRAND_FRESH.sm,
+    vatRate: vatRate(),
+    cart: cart.map(c=>({name:c.name, qty:c.qty, unit:c.unit||'CARTON', rate:c.rate})),
+    totals: {sub:t.sub, vat:t.vat, net:t.net, roundOff:t.roundOff}
+  };
 }
 
-/* ----- A4 print dialog (same design via HTML) ----- */
+async function printPDF(){
+  const payload=buildPdfPayload();
+  try{
+    toast('Creating PDF…');
+    const res=await fetch('/api/pdf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    if(res.ok){
+      const blob=await res.blob();
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);
+      a.download='invoice-'+(val('invNo')||settings.nextNo)+'.pdf';
+      a.click();
+      URL.revokeObjectURL(a.href);
+      bumpInvoiceNo();
+      toast('PDF saved ✓');
+      return;
+    }
+  }catch(e){ /* fall through to browser fallback */ }
+
+  if(!window.PDFLib){ toast('Start with: python3 server.py'); return }
+  try{
+    const {PDFDocument,StandardFonts,rgb}=PDFLib;
+    const bytes=await fetch('template.pdf').then(r=>{ if(!r.ok) throw new Error('template.pdf missing'); return r.arrayBuffer(); });
+    const pdfDoc=await PDFDocument.load(bytes);
+    const page=pdfDoc.getPages()[0];
+    const font=await pdfDoc.embedFont(StandardFonts.Helvetica);
+    const bold=await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+    const S=7.5, ink=rgb(0,0,0);
+    const P=PDF_POS;
+    const txt=(s,x,y,b)=>page.drawText(s,{x,y,size:S,font:b?bold:font,color:ink});
+
+    txt('Date:'+payload.date, P.date[0], P.date[1]);
+    txt(payload.invNo+(payload.tag?', '+payload.tag:''), P.inv[0], P.inv[1]);
+    txt(payload.custName, P.cust[0], P.cust[1]);
+    txt(payload.taxNo, P.tax[0], P.tax[1]);
+    const smLine=(payload.salesman||payload.custPhone||'').trim();
+    if(smLine) txt(smLine.startsWith('SM:')?smLine:'SM: \u00a0'+smLine, P.sm[0], P.sm[1]);
+
+    payload.cart.forEach((c,i)=>{
+      const {line1, line2:sub}=splitItemName(c.name);
+      const net=c.rate*c.qty, v=net*payload.vatRate/100;
+      const y=P.itemY1-i*P.itemStep;
+      txt(String(i+1), P.sl, y);
+      txt(line1, P.desc, y);
+      txt(c.qty+' '+(c.unit||'CARTON'), P.qty, y);
+      txt(money(c.rate), P.rate, y);
+      txt(money(v), P.vat, y);
+      txt(money(net+v), P.total, y);
+      if(sub) txt(sub, P.desc, y-P.itemSub);
+    });
+
+    txt(money(payload.totals.sub), P.subTotal[0], P.subTotal[1]);
+    txt(money(payload.totals.vat), P.vatTotal[0], P.vatTotal[1]);
+    txt(money(payload.totals.net), P.netTotal[0], P.netTotal[1], true);
+    txt(payload.totals.roundOff===0?'0':money(payload.totals.roundOff), P.roundOff[0], P.roundOff[1]);
+
+    const out=await pdfDoc.save();
+    const blob=new Blob([out],{type:'application/pdf'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='invoice-'+(val('invNo')||settings.nextNo)+'.pdf';
+    a.click();
+    URL.revokeObjectURL(a.href);
+    bumpInvoiceNo();
+    toast('PDF saved ✓');
+  }catch(e){ toast('PDF failed — run: python3 server.py'); }
+}
+
+/* ----- print dialog (same layout via HTML) ----- */
 function printDialog(){
   const t=computeTotals();
-  const rows=invoiceRows().map(r=>`<tr><td>${r.sl}</td><td class="desc">${esc(r.name)}</td><td>${esc(r.qty)}</td><td class="r">${r.rate}</td><td class="r">${r.vat}</td><td class="r">${r.total}</td></tr>`).join('');
+  let rows='';
+  cart.forEach((c,i)=>{
+    const net=c.rate*c.qty, v=net*vatRate()/100;
+    const {line1, line2:sub}=splitItemName(c.name);
+    rows+=`<tr><td>${i+1}</td><td class="desc">${esc(line1)}</td><td>${esc(c.qty+' '+(c.unit||'CARTON'))}</td><td class="r">${money(c.rate)}</td><td class="r">${money(v)}</td><td class="r">${money(net+v)}</td></tr>`;
+    if(sub) rows+=`<tr><td></td><td class="desc">${esc(sub)}</td><td></td><td></td><td></td><td></td></tr>`;
+  });
   const invLabel=esc((val('invNo')||settings.nextNo)+(settings.tag?', '+settings.tag:''));
+  const smHtml=val('salesman')?`<span class="sm">${esc(val('salesman').startsWith('SM:')?val('salesman'):'SM: \u00a0'+val('salesman'))}</span>`:'';
   const html=`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Tax Invoice</title>
   <style>
-    @page{size:A4;margin:14mm}
+    @page{size:127mm 305mm;margin:8mm}
     *{box-sizing:border-box}
     html,body{margin:0}
-    body{font-family:Arial,Helvetica,sans-serif;color:#111;font-size:12px}
-    .wrap{display:flex;flex-direction:column;min-height:266mm}
-    .spacer{flex:1 1 auto;min-height:30px}
+    body{font-family:Helvetica,Arial,sans-serif;color:#111;font-size:8pt;width:127mm;margin:0 auto}
+    .wrap{display:flex;flex-direction:column;min-height:289mm}
+    .spacer{flex:1 1 auto;min-height:80px}
     .ctr{text-align:center}
-    .logo{height:54px;margin:0 auto 6px;display:block}
-    h1{font-size:17px;margin:6px 0 4px}
-    .head div{margin:2px 0}
-    .ti{font-weight:bold;font-size:14px;margin-top:6px}
-    .meta{margin:20px 0 6px}
-    .meta table{border-collapse:collapse}
-    .meta td{padding:2px 6px 2px 0;vertical-align:top}
-    .meta .lab{color:#000;white-space:nowrap;padding-right:24px}
-    table.items{width:100%;border-collapse:collapse;margin-top:6px}
-    table.items th{text-align:left;border-bottom:1.5px solid #555;padding:6px 4px;font-size:12px}
-    table.items td{padding:6px 4px;border-bottom:1px solid #e6e6e6}
+    .logo{height:35px;margin:0 auto 4px;display:block}
+    h1{font-size:10pt;font-weight:bold;margin:4px 0 3px}
+    .head div{margin:1px 0;font-size:7pt}
+    .head .trn{font-size:8pt}
+    .ti{font-weight:bold;font-size:9pt;margin-top:4px}
+    .date{font-size:8pt;margin-top:2px}
+    .meta{width:100%;border-collapse:collapse;margin:16px 0 0;font-size:8pt}
+    .meta td{border:0.5px solid #000;padding:3px 4px;vertical-align:middle}
+    .meta .lab{width:79px;white-space:nowrap}
+    .meta .phone{position:relative}
+    .meta .sm{float:right}
+    table.items{width:100%;border-collapse:collapse;margin-top:0;font-size:8pt}
+    table.items th,table.items td{border:0.5px solid #000;padding:3px 4px}
+    table.items th{font-weight:bold;text-align:left}
     table.items td.r,table.items th.r{text-align:right}
-    td.desc{width:100%}
-    th:nth-child(3),td:nth-child(3){white-space:nowrap}
-    .totals{border-top:1px solid #bbb;padding-top:10px;margin-top:10px}
-    .totals .box{width:240px;margin-left:auto}
-    .totals .row{display:flex;justify-content:space-between;padding:5px 2px}
-    .totals .row.g{font-weight:bold;font-size:14px;border-top:1px solid #bbb;margin-top:4px}
-    .sign{margin-top:40px;border-top:1px solid #bbb;padding-top:12px;display:flex;justify-content:space-between}
+    table.items col.sl{width:30px}
+    table.items col.desc{width:99px}
+    table.items col.qty{width:47px}
+    table.items col.rate{width:31px}
+    table.items col.vat{width:41px}
+    table.items col.tot{width:35px}
+    td.desc{word-break:break-word}
+    .totals{border-top:0.5px solid #000;padding-top:8px;margin-top:8px;font-size:8pt}
+    .totals .box{width:130px;margin-left:auto}
+    .totals .row{display:flex;justify-content:space-between;padding:2px 0}
+    .totals .row.net{font-weight:bold}
+    .sign{margin-top:28px;border-top:0.5px solid #000;padding-top:10px;display:flex;justify-content:space-between;font-size:8pt}
   </style></head><body>
    <div class="wrap">
     <div class="ctr head">
@@ -569,17 +618,18 @@ function printDialog(){
       ${settings.addr?`<div>${esc(settings.addr)}</div>`:''}
       ${settings.phone?`<div>Mobile: ${esc(settings.phone)}</div>`:''}
       ${settings.email?`<div>Email:${esc(settings.email)}</div>`:''}
-      ${settings.trn?`<div>TRN: ${esc(settings.trn)}</div>`:''}
+      ${settings.trn?`<div class="trn">TRN: ${esc(settings.trn)}</div>`:''}
       <div class="ti">Tax Invoice</div>
-      <div>Date:${fmtDate(invDateObj())}</div>
+      <div class="date">Date:${fmtDate(invDateObj())}</div>
     </div>
-    <div class="meta"><table>
+    <table class="meta">
       <tr><td class="lab">Invoice No:</td><td>${invLabel}</td></tr>
       <tr><td class="lab">Customer Name:</td><td>${esc(val('custName'))}</td></tr>
       <tr><td class="lab">Tax Number:</td><td>${esc(val('taxNo'))}</td></tr>
-      <tr><td class="lab">Phone:</td><td>${esc(val('custPhone'))}${val('salesman')?'&nbsp;&nbsp;&nbsp;&nbsp;SM: '+esc(val('salesman')):''}</td></tr>
-    </table></div>
+      <tr><td class="lab">Phone:</td><td class="phone">${smHtml}</td></tr>
+    </table>
     <table class="items">
+      <colgroup><col class="sl"><col class="desc"><col class="qty"><col class="rate"><col class="vat"><col class="tot"></colgroup>
       <thead><tr><th>SL NO</th><th>DESCRIPTION</th><th>QTY</th><th class="r">RATE</th><th class="r">VAT</th><th class="r">TOTAL</th></tr></thead>
       <tbody>${rows}</tbody>
     </table>
@@ -587,9 +637,9 @@ function printDialog(){
     <div class="totals"><div class="box">
       <div class="row"><span>Sub Total</span><span>${money(t.sub)}</span></div>
       <div class="row"><span>VAT (${vatRate()}%)</span><span>${money(t.vat)}</span></div>
-      <div class="row"><span>Net Total</span><span>${money(t.net)}</span></div>
+      <div class="row net"><span>Net Total</span><span>${money(t.net)}</span></div>
       <div class="row"><span>Round Off</span><span>${t.roundOff===0?'0':money(t.roundOff)}</span></div>
-      ${(settings.roundoff && Math.abs(t.roundOff)>0.0001)?`<div class="row g"><span>Grand Total ${esc(cur())}</span><span>${money(t.grand)}</span></div>`:''}
+      ${(settings.roundoff && Math.abs(t.roundOff)>0.0001)?`<div class="row net"><span>Grand Total ${esc(cur())}</span><span>${money(t.grand)}</span></div>`:''}
     </div></div>
     <div class="sign"><span>Salesman Signature:</span><span>Receiver Signature</span></div>
    </div>
@@ -617,7 +667,7 @@ function buildReceiptText(){
   if(val('custName')) L.push('Customer: '+val('custName'));
   if(val('salesman')) L.push('SM: '+val('salesman'));
   L.push('-'.repeat(w));
-  cart.forEach(c=>{ const net=c.rate*c.qty; const v=net*vatRate()/100; L.push(c.name.slice(0,w)); L.push(padLine('  '+c.qty+' '+(c.unit||'PCS')+' x '+money(c.rate), money(net+v), w)); });
+  cart.forEach(c=>{ const net=c.rate*c.qty; const v=net*vatRate()/100; L.push(c.name.slice(0,w)); L.push(padLine('  '+c.qty+' '+(c.unit||'CARTON')+' x '+money(c.rate), money(net+v), w)); });
   L.push('-'.repeat(w));
   L.push(padLine('Sub Total', money(t.sub), w));
   L.push(padLine('VAT ('+vatRate()+'%)', money(t.vat), w));
