@@ -451,7 +451,7 @@ function importData(e){ const f=e.target.files[0]; if(!f)return; const r=new Fil
 /* ---------------- invoice header helpers ---------------- */
 function syncInvHeader(){
   if(!val('invNo')) document.getElementById('invNo').value=settings.nextNo||1001;
-  document.getElementById('salesman').value=settings.defaultSM||GRAND_FRESH.sm;
+  if(!val('salesman')) document.getElementById('salesman').value=settings.defaultSM||GRAND_FRESH.sm;
 }
 function fmtDate(d){ const m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; return String(d.getDate()).padStart(2,'0')+'-'+m[d.getMonth()]+'-'+d.getFullYear(); }
 function invDateObj(){ const v=val('invDate'); if(v){ const p=v.split('-'); return new Date(+p[0],+p[1]-1,+p[2]); } return new Date(); }
@@ -497,7 +497,7 @@ function buildPdfPayload(){
     custName: val('custName'),
     taxNo: val('taxNo'),
     custPhone: '',
-    salesman: settings.defaultSM||GRAND_FRESH.sm,
+    salesman: val('salesman') || settings.defaultSM || GRAND_FRESH.sm,
     vatRate: vatRate(),
     cart: cart.map(c=>({name:c.name, qty:c.qty, unit:c.unit||'CARTON', rate:c.rate})),
     totals: {sub:t.sub, vat:t.vat, net:t.net, roundOff:t.roundOff}
